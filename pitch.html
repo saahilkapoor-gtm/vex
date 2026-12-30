@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEX Pitch: from exploited CVE to cold email</title>
+<meta name="description" content="A design prototype for security SDRs and AEs. Pick an exploited CVE, what you sell and who you're writing to, and get a short, honest cold email.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090A;--surf:#10151A;--line:rgba(255,255,255,.08);--text:#E7ECEE;--dim:#7C8388;--cy:#2DF5FF;--red:#FF2E3D;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--sans:"IBM Plex Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.55 var(--sans)}
+a{color:var(--cy)}
+
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.banner{border-bottom:1px solid var(--line);background:var(--surf);color:var(--dim);font-size:13px;text-align:center;padding:8px 20px}
+nav{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+nav a{display:inline-flex;align-items:center;min-height:52px;text-decoration:none;font-size:15px;color:var(--text)}
+nav a:hover{color:var(--cy)}
+nav .mark{font:600 18px var(--mono);color:var(--cy)}
+header{padding:48px 0 36px;max-width:800px}
+h1{font-size:clamp(29px,5.2vw,48px);line-height:1.12;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+header p{margin-top:16px;color:#B4BCC0;max-width:62ch}
+h2{font-size:18px;font-weight:600;line-height:1.3}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:20px}
+.tag{display:inline-block;font:500 12px var(--mono);color:var(--cy);border:1px solid rgba(45,245,255,.35);border-radius:4px;padding:3px 8px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
+.acct{display:grid;gap:20px}
+.acct p{margin-top:10px;color:#B4BCC0}
+
+.sig{list-style:none;padding:0}
+.sig li{padding:10px 0 10px 14px;border-left:2px solid var(--line);color:var(--dim);font-size:15px}
+.sig li.on{border-color:var(--cy);color:var(--text)}
+.sig b{font-weight:500;color:var(--text)}
+.tool{display:grid;gap:32px;padding:36px 0 56px}
+.tool>*{min-width:0}
+fieldset{border:0;padding:0;min-width:0;margin-bottom:28px}
+legend{font-size:18px;font-weight:600;padding:0;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.opt .box{display:block;height:100%;min-height:48px;padding:12px 14px;background:var(--surf);border:1px solid var(--line);border-radius:8px}
+.opt:hover .box{border-color:rgba(255,255,255,.24)}
+.opt input:checked+.box{border-color:var(--cy);background:rgba(45,245,255,.07)}
+.opt input:focus-visible+.box{outline:2px solid var(--cy);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font:500 13px/1.5 var(--mono)}
+
+.row .kev{color:var(--red)}
+.name{display:block;font-weight:500;line-height:1.35}
+.row+.name{margin-top:4px}
+.desc{display:block;color:var(--dim);font-size:14px}
+.jump{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--cy);border-radius:8px;text-decoration:none;font-weight:500}
+#out{scroll-margin-top:16px}
+.mail{margin-top:12px;padding:0;overflow:hidden}
+.meta{display:flex;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:15px}
+.meta span{color:var(--dim);flex:0 0 56px}
+.meta strong{font-weight:600}
+#body{padding:20px;white-space:pre-line;max-width:64ch}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid var(--line)}
+button{font:600 15px var(--sans);min-height:46px;padding:0 20px;border:0;border-radius:6px;background:var(--cy);color:#07090A;cursor:pointer}
+button:hover{background:#8AF9FF}
+.small{color:var(--dim);font-size:14px}
+.why{margin-top:28px}
+
+.why ul{list-style:none;padding:0;margin-top:8px}
+.why li{padding:14px 0;border-top:1px solid var(--line);color:#B4BCC0}
+.why li:first-child{border-top:0}
+.why b{display:block;color:var(--text);font-weight:600}
+footer{border-top:1px solid var(--line);padding:24px 0 40px}
+footer p{max-width:75ch}
+@media(min-width:520px){#cats .opts,#roles .opts{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){
+ header{padding:72px 0 44px}
+ .acct{grid-template-columns:5fr 7fr;gap:40px;padding:28px}
+ .tool{grid-template-columns:5fr 7fr;gap:40px;align-items:start;padding-top:48px}
+ #out{position:sticky;top:24px}
+ .jump{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+<div class="banner">Design prototype by Saahil Kapoor. Example company is made up. Nothing is scanned or sent.</div>
+<div class="wrap">
+<nav aria-label="Main"><a class="mark" href="index.html">[VEX]</a><a href="app.html">Triage app</a></nav>
+<main>
+<header>
+  <h1>For security SDRs and AEs: turn this morning's exploited CVE into outbound worth replying to.</h1>
+  <p>Pick a vulnerability attackers have really used, what you sell, and who on the security team you're writing to. You get a short email that says what you saw, how you can help, and where your product stops. The four CVEs here are well-known past cases, so you can check every detail.</p>
+</header>
+
+<section class="card acct" aria-labelledby="acct-h">
+  <div>
+    <div class="top"><h2 id="acct-h">The example account</h2><span class="tag">Made-up example</span></div>
+    <p><strong>Harbor &amp; Pine Logistics</strong> is a fictional mid-size freight company in Chicago with about 900 people. Its CISO, Dana Whitfield, and everyone on her security team are fictional too.</p>
+    <p class="small">The signals listed here are invented. In real life, a signal like these suggests a product is in use. It doesn't prove it, so every email says "if".</p>
+
+  </div>
+  <ul class="sig" id="signals" aria-label="Made-up stack signals"></ul>
+</section>
+
+<div class="tool">
+  <form id="form" onsubmit="return false">
+    <fieldset id="cves"><legend>1. Pick a CVE</legend><div class="opts"></div></fieldset>
+    <fieldset id="cats"><legend>2. Pick what you sell</legend><div class="opts"></div></fieldset>
+    <fieldset id="roles"><legend>3. Pick who you're writing to</legend><div class="opts"></div></fieldset>
+    <a class="jump" href="#out">See the email</a>
+  </form>
+  <section id="out" aria-labelledby="out-h">
+    <div class="top"><h2 id="out-h">Your email</h2><span class="tag">Template-based demo</span></div>
+    <noscript><p>This demo needs JavaScript to build the email.</p></noscript>
+    <div class="card mail">
+      <div class="meta"><span>To</span><div id="to"></div></div>
+
+      <div class="meta"><span>Subject</span><strong id="subject"></strong></div>
+      <div id="body"></div>
+      <div class="bar"><span class="small" id="count"></span><button type="button" id="copy">Copy email</button></div>
+    </div>
+    <p class="small" id="status" role="status" style="min-height:22px;margin-top:8px"></p>
+    <div class="why"><h2>Why this works</h2><ul id="why"></ul></div>
+  </section>
+</div>
+</main>
+<footer><p class="small">Emails are assembled from written templates, with no live data. Before using one for real, swap in a signal you have seen yourself, check the vendor's current advisory, and confirm the product claims match what you actually sell. KEV means CISA's Known Exploited Vulnerabilities catalog.</p></footer>
+</div>
+
+<script>
+const CATS = {
+  expo:{name:"Exposure management", role:"Exposure management finds and prioritizes. It doesn't block attacks."},
+  waf:{name:"Web application firewall", role:"A WAF filters web traffic that passes through it. The flaw is still there behind it."},
+
+  edr:{name:"Endpoint detection", role:"Endpoint detection sees activity on machines that run its agent, often after the first step of an attack."},
+  zta:{name:"Zero trust access", role:"Zero trust access limits who can reach a system. It doesn't repair the system."}
+};
+// cond + a role's "say" line make one sentence. fits: [fit label, the can/can't lines used in the email]
+const CVES = {
+  moveit:{id:"CVE-2023-34362", kev:"2023-06-02", name:"MOVEit Transfer", desc:"SQL injection", short:"MOVEit flaw",
+    signal:"An integration analyst job post mentions MOVEit for swapping files with carriers.",
+    saw:"We saw CVE-2023-34362, a SQL injection flaw in MOVEit Transfer, on CISA's exploited list (added June 2, 2023), and your analyst job post mentions MOVEit.",
+    cond:"If you're running it,", fix:"Patching comes first, plus a check for leftover web shells.",
+    fits:{
+      expo:["Helps find it","Our exposure management tool can help find internet-facing MOVEit servers and confirm their versions. It can't block an attack or prove nobody got in earlier."],
+      waf:["Buys some time","Placed in front of MOVEit, our web application firewall can filter some injection attempts and buy time around the patch window. It can be bypassed, so it doesn't replace the fix."],
+      edr:["Catches some follow-on activity","Our endpoint detection can flag a web shell or odd processes on a MOVEit server. It won't stop the injection, and data theft through the app can look normal."],
+      zta:["Partial","Our zero trust access can put MOVEit behind identity checks, so fewer strangers reach it. Outside carriers may still need a public path, and the flaw stays until patched."]}},
+  citrix:{id:"CVE-2023-4966", kev:"2023-10-18", name:"Citrix NetScaler \"Citrix Bleed\"", desc:"Session token leak", short:"Citrix Bleed",
+    signal:"A public remote access help page tells staff to sign in through Citrix.",
+
+    saw:"We saw CVE-2023-4966 (Citrix Bleed), a NetScaler session token leak, on CISA's exploited list (added October 18, 2023), and your remote access help page mentions Citrix.",
+    cond:"If you're running NetScaler as a gateway,", fix:"Patching comes first, then ending every active session.",
+    fits:{
+      expo:["Helps find it","Our exposure management tool can help find gateways on affected versions and track the cleanup. It can't show whether a token was taken, and it won't end sessions."],
+      waf:["Limited","Our web application firewall may block known exploit requests if it sits in front of the gateway. It can't recall tokens that already leaked."],
+      edr:["Catches some follow-on activity","Our endpoint detection can flag suspicious activity on servers and laptops if someone uses a stolen session. The agent can't run on NetScaler, so it won't see the leak."],
+      zta:["Longer-term","Our zero trust access can move apps off a shared gateway and limit what one session reaches. That's a longer project, and it won't fix the current appliance."]}},
+  ivanti:{id:"CVE-2024-21887", kev:"2024-01-10", name:"Ivanti Connect Secure", desc:"Command injection", short:"Ivanti VPN flaw",
+    signal:"A network engineer job post lists Ivanti Connect Secure, used by a smaller carrier they bought.",
+    saw:"We saw CVE-2024-21887, a command injection flaw in Ivanti Connect Secure, on CISA's exploited list (added January 10, 2024), and your network job post mentions Ivanti.",
+    cond:"If you're running it,", fix:"Patching comes first, plus the vendor's integrity check and reset guidance.",
+    fits:{
+      expo:["Helps find it","Our exposure management tool can help find any Connect Secure appliances, their versions and whether they face the internet. It can't clear a device that was tampered with."],
+      waf:["Limited","Our web application firewall is only a partial fit. It might catch known request patterns if placed in front, but VPN appliances often sit outside its coverage."],
+      edr:["Catches some follow-on activity","Our endpoint detection can flag suspicious activity on servers and laptops behind the appliance if someone gets through. The agent can't run on the appliance itself."],
+      zta:["Longer-term","Our zero trust access can replace broad VPN access with per-app access, so less rides on one device. That takes planning, and the current appliance still needs fixing."]}},
+
+  log4j:{id:"CVE-2021-44228", kev:"2021-12-10", name:"Apache Log4j \"Log4Shell\"", desc:"Remote code execution in a Java logging library", short:"Log4Shell",
+    signal:"A developer job post mentions in-house Java apps for dispatch and warehouse work.",
+    saw:"We saw CVE-2021-44228 (Log4Shell), a remote code execution flaw in Log4j 2, on CISA's exploited list (added December 10, 2021), and your developer job post mentions Java apps.",
+    cond:"If any still use an old version,", fix:"Updating Log4j comes first, including copies bundled in vendor products.",
+    fits:{
+      expo:["Helps find it","Our exposure management tool can help find affected Log4j versions across servers and apps. It can miss copies buried in vendor software, so those vendors still need asking."],
+      waf:["Buys some time","Our web application firewall can block common Log4Shell strings in web requests while you update. Attackers can disguise them, and some arrive outside web traffic."],
+      edr:["Catches some follow-on activity","Our endpoint detection can flag a Java process launching a shell on covered servers. That's after the exploit fires, and it won't list every vulnerable copy."],
+      zta:["Partial","Our zero trust access can keep internal apps away from anyone who isn't approved. It can't clean a malicious string that reaches Log4j through a public form."]}}
+};
+const ROLES = {
+  ciso:{title:"CISO", who:"Dana Whitfield", subject:"is the risk really closed?",
+    say:{moveit:"the question from leadership is likely whether partner files were exposed.", citrix:"the hard part is telling leadership it's closed, not just patched.", ivanti:"leadership may ask how much of the business rides on one device.", log4j:"the hard part is telling leadership no copies are left."},
+    ask:"Open to 15 minutes on where this would and wouldn't lower your risk? If it's already handled, just tell me.",
+    why:"A CISO answers for the risk and has to explain it upward, so the email stays on exposure and skips the tool details.", askWhy:"It asks for a short talk about risk, with an easy way to say it's already handled."},
+  soc:{title:"SOC manager", who:"Marcus Bell", subject:"would your team spot it?",
+
+    say:{moveit:"your team needs to know what an attack there would look like.", citrix:"a stolen session can look like a normal login to your team.", ivanti:"your team may have little visibility into the appliance itself.", log4j:"your team has to separate scanning noise from a real hit."},
+    ask:"Open to 15 minutes on what this would add for your team, noise included? If not, no problem.",
+    why:"A SOC manager worries about blind spots and the team's time, so the email is about what they could and couldn't see.", askWhy:"It brings up alert noise first, because that's the objection a SOC manager is likely to have."},
+  vm:{title:"Vulnerability management lead", who:"Priya Raman", subject:"patched, or fully closed?",
+    say:{moveit:"it belongs at the top of the queue, including servers nobody has claimed.", citrix:"a closed patch ticket doesn't prove the old sessions were ended.", ivanti:"a version check alone doesn't show the device is clean.", log4j:"the copies inside vendor software are the hard ones to close out."},
+    ask:"Open to 15 minutes on where this would fit in your remediation plan? If not, no problem.",
+    why:"This person has to find every copy, rank it and prove it's fixed, so the email points at the part that's easy to miss.", askWhy:"It asks where the product fits in a plan they already have, without suggesting they start over."},
+  eng:{title:"Security engineer", who:"Tom Okafor", subject:"fixing it without breaking things",
+    say:{moveit:"you're likely balancing the patch window against carrier file transfers.", citrix:"you may be the one patching it and cutting everyone's sessions.", ivanti:"you may be the one patching or rebuilding it without cutting off remote staff.", log4j:"you may be the one updating Log4j without breaking dispatch."},
+    ask:"Open to 15 minutes on what setup would take and what could break? If not, no problem.",
+    why:"An engineer does the hands-on work and owns the outage if it goes wrong, so the email talks about the fix itself.", askWhy:"It offers to talk about setup and what could break, which is what an engineer would ask anyway."},
+  analyst:{title:"Security analyst", who:"Elena Cruz", subject:"if the logs land on your desk",
+    say:{moveit:"you may be the one digging through its logs for signs of misuse.", citrix:"you may be the one working out which logins were really your users.", ivanti:"you may be the one investigating a device that's hard to see into.", log4j:"you may be the one sorting real hits from scanning noise."},
+    ask:"Want a one-page summary of what you'd see day to day? Feel free to pass it on.",
+    why:"An analyst does the digging when something looks wrong, so the email is about that work and leaves budget out of it.", askWhy:"Analysts often don't pick the tools, so it offers something to read and pass on. Have that one-pager ready before you send."}
+};
+
+const $ = id => document.getElementById(id);
+const fill = (box, group, data, html) => document.querySelector(`#${box} .opts`).innerHTML = Object.entries(data).map(([k, d], i) =>
+  `<label class="opt"><input type="radio" name="${group}" value="${k}"${i ? "" : " checked"}><span class="box">${html(d)}</span></label>`).join("");
+
+fill("cves", "cve", CVES, c => `<span class="row"><span>${c.id}</span><span class="kev">KEV ${c.kev}</span></span><span class="name">${c.name}</span><span class="desc">${c.desc}</span>`);
+fill("cats", "cat", CATS, c => `<span class="name">${c.name}</span>`);
+fill("roles", "role", ROLES, r => `<span class="name">${r.title}</span><span class="desc">${r.who} (made up)</span>`);
+$("signals").innerHTML = Object.entries(CVES).map(([k, c]) => `<li data-k="${k}"><b>${c.name}</b><br>${c.signal}</li>`).join("");
+
+function render(announce){
+  const f = $("form").elements, key = f.cve.value, c = CVES[key], s = CATS[f.cat.value], r = ROLES[f.role.value];
+  const [fit, pitch] = c.fits[f.cat.value];
+  const body = [`Hi ${r.who.split(" ")[0]},`, `${c.saw} ${c.cond} ${r.say[key]}`, c.fix, pitch, r.ask, "Best,\n[Your name]"].join("\n\n");
+  $("to").textContent = `${r.who}, ${r.title} (fictional)`;
+  $("subject").textContent = `${c.short}: ${r.subject}`;
+  $("body").textContent = body;
+
+  $("count").textContent = body.split(/\s+/).length + " words";
+  $("why").innerHTML = [
+    [`It's written for a ${r.title === "CISO" || r.title === "SOC manager" ? r.title : r.title.toLowerCase()}`, r.why],
+    [`It's honest about the fit: ${fit.toLowerCase()}`, `${s.role} "We saw" means the public CISA listing and a public page, never their systems.`],
+    ["The ask is small", r.askWhy]
+  ].map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join("");
+  document.querySelectorAll("#signals li").forEach(li => li.classList.toggle("on", li.dataset.k === key));
+  $("copy").textContent = "Copy email";
+  $("status").textContent = announce ? `Email updated: ${c.id}, ${s.name}, ${r.title}.` : "";
+}
+$("form").addEventListener("change", () => render(true));
+
+$("copy").addEventListener("click", async () => {
+  const text = `Subject: ${$("subject").textContent}\n\n${$("body").textContent}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+
+  catch (e) {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (err) {}
+    t.remove(); $("copy").focus();
+  }
+  $("copy").textContent = ok ? "Copied" : "Copy email";
+  $("status").textContent = ok ? "Subject and email copied." : "Couldn't copy here. Select the text and copy it by hand.";
+});
+render(false);
+</script>
+</body>
+</html>
