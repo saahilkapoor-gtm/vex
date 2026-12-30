@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>VEX (PitchVuln) · design prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
+<style>
+  :root {
+    --bg: #07090A;
+    --bg-2: #0B0F11;
+    --surface: #10151A;
+    --surface-2: #161C22;
+    --border: rgba(255,255,255,0.07);
+    --border-2: rgba(255,255,255,0.16);
+    --text: #E7ECEE;
+    --text-2: #B7BFC4;
+    --dim: #7C8388;
+    --dimmer: #4A5158;
+    --accent: #2DF5FF;
+    --accent-ink: #001214;
+    --sev-crit: #FF2E3D;
+    --sev-high: #FF8A1A;
+    --sev-med: #FFD23B;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --maxw: 1280px;
+    --pad: 56px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans);
+    font-size: 15.5px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+
+  /* shared */
+  .wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--pad);
+  }
+  @media (max-width: 800px) { :root { --pad: 24px; } }
+
+  .mono { font-family: var(--mono); }
+  .dim { color: var(--dim); }
+  .accent { color: var(--accent); }
+  .crit { color: var(--sev-crit); }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    margin: 0 0 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 14px; height: 1px;
+    background: var(--accent);
+  }
+
+  .h1 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: clamp(40px, 6.4vw, 92px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .h2 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: clamp(28px, 3.6vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--text-2);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .muted { color: var(--text-2); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 15px;
+    border: 1px solid var(--border-2);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--text); }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #67FAFF; border-color: #67FAFF; transform: translateY(-1px); }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+
+  /* ────────────────────────────────────────────────────────
+     nav
+     ──────────────────────────────────────────────────────── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(7,9,10,0.78);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav .wrap {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+  .wordmark {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: -0.04em;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+  }
+  .wordmark .b { color: var(--accent); font-weight: 500; }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    font-size: 13.5px;
+    color: var(--text-2);
+  }
+  .nav-links a { white-space: nowrap; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  @media (max-width: 800px) {
+    .nav-links { display: none; }
+  }
+
+  /* ────────────────────────────────────────────────────────
+     hero
+     ──────────────────────────────────────────────────────── */
+  .hero {
+    padding: 120px 0 100px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 50% at 20% 10%, color-mix(in oklch, var(--accent) 8%, transparent), transparent 70%),
+      radial-gradient(40% 40% at 90% 90%, color-mix(in oklch, var(--accent) 5%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.014) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.014) 1px, transparent 1px);
+    background-size: 64px 64px;
+    pointer-events: none;
+  }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  @media (max-width: 1024px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 56px; }
+    .hero { padding: 72px 0 64px; }
+  }
+
+  .hero h1 .b { color: var(--accent); }
+  .hero .lead { margin-top: 28px; max-width: 540px; }
+  .hero-cta {
+    display: flex; gap: 12px; margin-top: 36px;
+    flex-wrap: wrap;
+  }
+  .hero-meta {
+    display: flex; gap: 24px; margin-top: 48px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+  .hero-meta .pip { width: 4px; height: 4px; background: var(--dimmer); border-radius: 50%; align-self: center; }
+
+  /* terminal demo */
+  .terminal {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+  }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+  .term-bar .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.12); }
+  .term-bar .label { margin-left: 8px; }
+  .term-body {
+    padding: 18px 18px 24px;
+    color: var(--text-2);
+    min-height: 320px;
+    position: relative;
+  }
+  .term-line { display: flex; gap: 10px; white-space: nowrap; overflow: hidden; align-items: baseline; }
+  .term-line .gut { color: var(--dimmer); width: 14px; flex-shrink: 0; text-align: center; }
+  .term-line .gut.ok { color: var(--accent); }
+  .term-line .gut.hit { color: var(--sev-crit); }
+  .term-line .gut.run { color: var(--sev-high); }
+  .term-line > .body { overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+  .term-line > .body .hit-tag { color: var(--sev-crit); font-weight: 500; }
+  .term-line > .body .ok-tag { color: var(--accent); }
+  .term-line > .body .sep { color: var(--dimmer); margin: 0 4px; }
+  .term-line > .body .dim { color: var(--dim); }
+  .term-cursor::after {
+    content: '_';
+    color: var(--accent);
+    animation: blink 1s steps(2, end) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ────────────────────────────────────────────────────────
+     stats strip
+     ──────────────────────────────────────────────────────── */
+  .stats-strip {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 0;
+    background: var(--bg-2);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 48px;
+  }
+  @media (max-width: 800px) { .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 28px; } }
+  .stat .n {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat .n .u { font-size: 18px; color: var(--dim); margin-left: 2px; }
+  .stat .l {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--dim);
+    margin-top: 12px;
+  }
+
+  /* ────────────────────────────────────────────────────────
+     section common
+     ──────────────────────────────────────────────────────── */
+  section.s { padding: 120px 0; position: relative; }
+  @media (max-width: 800px) { section.s { padding: 80px 0; } }
+  section.s + section.s { border-top: 1px solid var(--border); }
+
+  .s-head { margin-bottom: 64px; max-width: 720px; }
+  .s-head .h2 + .lead { margin-top: 20px; }
+
+  /* ────────────────────────────────────────────────────────
+     pillars
+     ──────────────────────────────────────────────────────── */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  @media (max-width: 900px) { .pillars { grid-template-columns: 1fr; } }
+  .pillar {
+    padding: 36px 32px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 280px;
+  }
+  .pillar .ico {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    margin-bottom: 8px;
+  }
+  .pillar p { color: var(--text-2); font-size: 14.5px; line-height: 1.55; margin: 0; }
+  .pillar .meta-row {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+    display: flex; flex-wrap: wrap; gap: 6px 12px;
+  }
+  .pillar .meta-row > span { white-space: nowrap; }
+
+  /* ────────────────────────────────────────────────────────
+     product showcase
+     ──────────────────────────────────────────────────────── */
+  .product-section {
+    background: var(--bg-2);
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  @media (max-width: 1024px) { .product-grid { grid-template-columns: 1fr; gap: 56px; } }
+
+  .product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .product-list .item {
+    display: flex; gap: 18px;
+    padding-bottom: 28px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .product-list .item:last-child { border-bottom: 0; }
+  .product-list .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    width: 36px;
+    flex-shrink: 0;
+    padding-top: 4px;
+  }
+  .product-list h3 { margin-bottom: 6px; }
+  .product-list p { color: var(--text-2); font-size: 14.5px; line-height: 1.55; margin: 0; }
+
+  /* phone frame */
+  .phone-mockup {
+    position: relative;
+    width: 360px;
+    height: 780px;
+    margin: 0 auto;
+    border-radius: 44px;
+    background: #000;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+      0 60px 140px rgba(0,0,0,0.6),
+      0 0 0 8px rgba(255,255,255,0.02);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .phone-mockup::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    width: 112px; height: 32px;
+    border-radius: 22px;
+    background: #000;
+    z-index: 5;
+  }
+  .phone-screen {
+    position: absolute; inset: 0;
+    background: var(--bg);
+    padding: 56px 18px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow: hidden;
+  }
+  .phone-screen .title { font-size: 26px; font-weight: 600; letter-spacing: -0.025em; }
+  .phone-screen .live-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .phone-screen .live-card::before {
+    content:''; position: absolute; inset: 0;
+    background: radial-gradient(120% 80% at 100% 0%, color-mix(in oklch, var(--accent) 10%, transparent), transparent 60%);
+    pointer-events: none;
+  }
+  .phone-screen .stat-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin: 14px 0;
+    position: relative;
+  }
+  .phone-screen .stat-row .v { font-family: var(--mono); font-size: 18px; }
+  .phone-screen .stat-row .l { font-family: var(--mono); font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+  .phone-screen .progress {
+    height: 4px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden;
+    position: relative;
+  }
+  .phone-screen .progress > b {
+    display: block; height: 100%; background: var(--accent); border-radius: 99px;
+    animation: phoneProg 5s ease-in-out infinite;
+  }
+  @keyframes phoneProg { 0%, 100% { width: 20%; } 50% { width: 78%; } }
+  .phone-screen .finding-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 12px;
+  }
+  .phone-screen .finding-card + .finding-card { margin-top: 10px; }
+  .phone-screen .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--sev-crit); margin-top: 7px;
+  }
+  .phone-screen .cve {
+    font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.04em;
+  }
+  .phone-screen .name {
+    font-size: 13px; font-weight: 500;
+    margin-top: 3px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .phone-screen .meta {
+    font-family: var(--mono); font-size: 9px; color: var(--dim);
+    letter-spacing: 0.05em; text-transform: uppercase; margin-top: 4px;
+  }
+  .phone-screen .meta .tag-kev { color: var(--sev-crit); }
+  .phone-screen .meta .tag-exploit { color: var(--sev-high); }
+  .phone-screen .sev {
+    display: inline-flex;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1;
+    height: 18px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .phone-screen .sev .lab { padding: 0 6px; display: flex; align-items: center; font-weight: 600; }
+  .phone-screen .sev .num { padding: 0 6px; display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-left: 0; }
+  .phone-screen .sev[data-s="CRIT"] .lab { background: var(--sev-crit); color: #fff; }
+  .phone-screen .sev[data-s="HIGH"] .lab { background: var(--sev-high); color: #1b0500; }
+
+  /* phone glow under mockup */
+  .phone-glow {
+    position: absolute;
+    inset: -10% 0 -10%;
+    background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklch, var(--accent) 14%, transparent), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .product-mockup-wrap {
+    position: relative;
+    padding: 40px 0;
+  }
+
+  /* ────────────────────────────────────────────────────────
+     cve tables
+     ──────────────────────────────────────────────────────── */
+  .cve-table {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .cve-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 80px 80px 110px 120px;
+    gap: 16px;
+    padding: 16px 20px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .cve-row:last-child { border-bottom: 0; }
+  .cve-row.head {
+    background: var(--surface);
+    font-size: 10.5px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 12px 20px;
+  }
+  .cve-row .cve-id { color: var(--text); font-weight: 500; }
+  .cve-row .cve-name { color: var(--text-2); font-family: var(--sans); font-size: 14px; line-height: 1.3; }
+  .cve-row .epss-cell {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cve-row .epss-bar {
+    width: 60px; height: 5px;
+    background: rgba(255,255,255,0.04); border-radius: 99px; overflow: hidden;
+  }
+  .cve-row .epss-bar > b { display: block; height: 100%; background: var(--sev-crit); border-radius: 99px; }
+  .cve-row .kev-yes { color: var(--sev-crit); }
+  .cve-row .kev-no { color: var(--dim); }
+  .cve-row .ransom { font-size: 11px; color: var(--text-2); letter-spacing: 0; }
+  @media (max-width: 1024px) {
+    .cve-row { grid-template-columns: 1fr 80px; row-gap: 4px; }
+    .cve-row > *:nth-child(n+3) { display: none; }
+    .cve-row.head { display: none; }
+  }
+
+  /* the typographic sev pill (re-use) */
+  .sev {
+    display: inline-flex;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    height: 20px;
+    border-radius: 3px;
+    overflow: hidden;
+    align-self: center;
+  }
+  .sev .lab { padding: 0 7px; display: flex; align-items: center; font-weight: 600; }
+  .sev .num { padding: 0 7px; display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-left: 0; }
+  .sev[data-s="CRIT"] .lab { background: var(--sev-crit); color: #fff; }
+  .sev[data-s="HIGH"] .lab { background: var(--sev-high); color: #1b0500; }
+
+  /* ────────────────────────────────────────────────────────
+     integrations
+     ──────────────────────────────────────────────────────── */
+  .int-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  @media (max-width: 1024px) { .int-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px)  { .int-grid { grid-template-columns: repeat(2, 1fr); } }
+  .int-cell {
+    background: var(--bg);
+    padding: 28px 16px;
+    text-align: center;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+  }
+  .int-cell .ico {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border-2);
+    display: grid; place-items: center;
+    letter-spacing: -0.02em;
+  }
+  .int-cell .n {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .int-cell .k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ────────────────────────────────────────────────────────
+     pricing
+     ──────────────────────────────────────────────────────── */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 900px) { .price-grid { grid-template-columns: 1fr; } }
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    display: flex; flex-direction: column;
+    gap: 18px;
+  }
+  .price-card.feature {
+    background: var(--bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent) inset, 0 30px 80px color-mix(in oklch, var(--accent) 8%, transparent);
+  }
+  .price-card .tier {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .price-card .num {
+    font-family: var(--sans);
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .price-card .per {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+  .price-card ul {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex; flex-direction: column;
+    gap: 10px;
+  }
+  .price-card li {
+    font-size: 13.5px;
+    color: var(--text-2);
+    padding-left: 22px;
+    position: relative;
+    line-height: 1.45;
+  }
+  .price-card li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px;
+    width: 12px; height: 1px;
+    background: var(--accent);
+  }
+  .price-card .cta { margin-top: auto; }
+
+  /* ────────────────────────────────────────────────────────
+     cta band
+     ──────────────────────────────────────────────────────── */
+  .cta-band {
+    padding: 100px 0;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+  }
+  .cta-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 80% at 50% 50%, color-mix(in oklch, var(--accent) 6%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-band .wrap { position: relative; z-index: 1; text-align: center; }
+  .cta-band h2 { margin: 0 auto; max-width: 720px; }
+  .cta-band p { margin: 24px auto 36px; max-width: 560px; }
+
+  /* ────────────────────────────────────────────────────────
+     footer
+     ──────────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 56px 0 32px;
+    background: var(--bg-2);
+  }
+  .foot-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 56px;
+  }
+  @media (max-width: 800px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+  .foot-h {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .foot-links {
+    display: flex; flex-direction: column;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text-2);
+  }
+  .foot-links a:hover { color: var(--text); }
+  .foot-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.7;
+    margin-top: 16px;
+    max-width: 280px;
+  }
+  .foot-bottom {
+    display: flex; justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .pill .pulse-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 50%, transparent);
+    animation: pulseRing 1.6s ease-out infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 55%, transparent); }
+    100% { box-shadow: 0 0 0 10px color-mix(in oklch, var(--accent) 0%, transparent); }
+  }
+  .icn { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div style="background:#10151A;border-bottom:1px solid rgba(45,245,255,.35);color:#B7BFC4;font:12px/1.5 'IBM Plex Mono',monospace;text-align:center;padding:8px 14px;position:relative;z-index:60">Design prototype by <a href="https://saahilkapoorr.github.io" style="color:#2DF5FF">Saahil Kapoor</a>. Sample data only, nothing is scanned.</div>
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<nav class="nav">
+  <div class="wrap">
+    <a href="#" class="wordmark"><span class="b">[</span>VEX<span class="b">]</span></a>
+    <div class="nav-links">
+      <a href="#product">Product</a>
+      <a href="#cves">CVE feed</a>
+      <a href="#integrations">Integrations</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <a href="app.html" class="btn btn-primary btn-sm">Try the demo →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="pill"><span class="pulse-dot"></span> design prototype · sample data</div>
+        <h1 class="h1" style="margin-top: 24px;">
+          Scan. Triage. Patch.<br/>From the on-call <span class="b">phone.</span>
+        </h1>
+        <p class="lead">
+          VEX is a vulnerability scanner built around the practitioner who actually fixes things — not the dashboard. EPSS, KEV and exploit signals up front. Mobile-first, so the page at 02:00 UTC leads straight to the host that matters.
+        </p>
+        <div class="hero-cta">
+          <a href="app.html" class="btn btn-primary">Try the demo →</a>
+          <a href="#cves" class="btn">See the CVE table</a>
+        </div>
+        <div class="hero-meta">
+          <span>no agent required</span>
+          <span class="pip"></span>
+          <span>scope ≥ 1 asset</span>
+        </div>
+      </div>
+
+      <!-- terminal -->
+      <div class="terminal">
+        <div class="term-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="label">vex-scanner · S-2841 · prod-perimeter</span>
+          <span style="margin-left:auto" id="term-clock">14:03:21 UTC</span>
+        </div>
+        <div class="term-body" id="term-body">
+          <div class="term-line"><span class="gut">$</span><span class="body">vex scan --profile prod-perimeter --rate adaptive</span></div>
+          <div class="term-line"><span class="gut">·</span><span class="body dim">resolving 1247 assets · loading kev catalog · loading epss feed</span></div>
+          <div id="term-feed"></div>
+          <div class="term-line term-cursor" id="term-tail"><span class="gut">$</span><span class="body"> </span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PILLARS
+     ============================================================ -->
+<section class="s" id="product">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="eyebrow">Why VEX</div>
+      <h2 class="h2">A scanner that respects your time.</h2>
+      <p class="lead">Tenable, Qualys, Wiz — they ship dashboards. We ship the smallest possible surface area for the analyst on call, with the actual exploitation signals that decide what to fix first.</p>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div class="ico">
+          <svg class="icn" viewBox="0 0 24 24"><path d="M5 21V4h13l-2 4 2 4H5"/></svg>
+        </div>
+        <h3 class="h3">Built for practitioners.</h3>
+        <p>Triage in two taps. Assign with a due date. Mark fixed inline. Every action lives one gesture from the finding, not buried under a fifteen-step workflow builder.</p>
+        <div class="meta-row">
+          <span>2 taps to triage</span><span>·</span><span>0 setup</span><span>·</span><span>no SDR call required</span>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico">
+          <svg class="icn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12L19 7"/></svg>
+        </div>
+        <h3 class="h3">Real exploitation signals.</h3>
+        <p>First-class EPSS, CISA KEV inclusion, public PoC availability, and observed-in-the-wild telemetry. Not buried in a "more info" sheet — leading the row.</p>
+        <div class="meta-row">
+          <span>EPSS</span><span>·</span><span>KEV</span><span>·</span><span>ExploitDB</span><span>·</span><span>GreyNoise</span>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico">
+          <svg class="icn" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
+        </div>
+        <h3 class="h3">Mobile-first severity.</h3>
+        <p>Typographic mono blocks <span class="mono sev" data-s="CRIT" style="vertical-align:middle"><span class="lab">CRIT</span><span class="num">9.8</span></span> instead of generic colored badges. Reads like a register. Survives a glance at 02:00 UTC with a coffee in one hand.</p>
+        <div class="meta-row">
+          <span>iOS · Android</span><span>·</span><span>push paging</span><span>·</span><span>web parity</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PRODUCT MOCKUP
+     ============================================================ -->
+<section class="s product-section">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="eyebrow">The product</div>
+      <h2 class="h2">Every screen leads with the action.</h2>
+    </div>
+
+    <div class="product-grid">
+      <div class="product-list">
+        <div class="item">
+          <div class="num">01</div>
+          <div>
+            <h3 class="h3">Live scan ticker.</h3>
+            <p>Watch your perimeter resolve, host by host. Vulns increment as plugins fire. Hit a critical and the row paints <span class="crit mono">CRIT CVE-2024-21887</span> in real time — no batch report, no overnight wait.</p>
+          </div>
+        </div>
+        <div class="item">
+          <div class="num">02</div>
+          <div>
+            <h3 class="h3">Severity as typography.</h3>
+            <p>A finding is <span class="mono sev" data-s="CRIT" style="vertical-align:middle"><span class="lab">CRIT</span><span class="num">9.8</span></span> next to the CVE — paired blocks of mono that read like a register. Color is a signal floor, not the whole story. KEV, EXPL, EXP tags do the actual prioritization.</p>
+          </div>
+        </div>
+        <div class="item">
+          <div class="num">03</div>
+          <div>
+            <h3 class="h3">EPSS &amp; KEV, first-class.</h3>
+            <p>Each finding's Impact tab leads with FIRST EPSS exploitation probability, CISA KEV catalog inclusion date, public exploit availability, and ransomware attribution where applicable.</p>
+          </div>
+        </div>
+        <div class="item">
+          <div class="num">04</div>
+          <div>
+            <h3 class="h3">Fix tab, not "more info".</h3>
+            <p>Patch commands you can copy into an SSH session. Compensating controls if you can't redeploy yet. Assignee + due date in the same view — no Jira context-switch required.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-mockup-wrap">
+        <div class="phone-mockup">
+          <div class="phone-screen">
+            <div class="title">Findings</div>
+            <div class="mono" style="font-size:10px; color:var(--dim); letter-spacing:0.08em; text-transform:uppercase; margin-top:-10px;"><span class="crit">4 CRIT</span> · 2 HIGH · 4 OPEN</div>
+
+            <div>
+              <div class="finding-card">
+                <div class="dot"></div>
+                <div style="min-width:0">
+                  <div class="cve">CVE-2021-44228</div>
+                  <div class="name">Log4Shell — Apache Log4j2 JNDI RCE</div>
+                  <div class="meta">6 ASSETS · 4.5Y · <span class="tag-kev">KEV</span> · <span class="tag-exploit">EXPL</span> · <span class="accent">EXP</span></div>
+                </div>
+                <span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">10.0</span></span>
+              </div>
+              <div class="finding-card">
+                <div class="dot" style="background: var(--sev-high)"></div>
+                <div style="min-width:0">
+                  <div class="cve">CVE-2024-3094</div>
+                  <div class="name">XZ Utils — liblzma backdoor</div>
+                  <div class="meta">2 ASSETS · 14MO · TRIAGED</div>
+                </div>
+                <span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">10.0</span></span>
+              </div>
+              <div class="finding-card">
+                <div class="dot"></div>
+                <div style="min-width:0">
+                  <div class="cve">CVE-2024-21887</div>
+                  <div class="name">Ivanti Connect Secure — cmd injection</div>
+                  <div class="meta">2 ASSETS · 16MO · <span class="tag-kev">KEV</span> · <span class="tag-exploit">EXPL</span></div>
+                </div>
+                <span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">9.1</span></span>
+              </div>
+              <div class="finding-card">
+                <div class="dot"></div>
+                <div style="min-width:0">
+                  <div class="cve">CVE-2023-34362</div>
+                  <div class="name">MOVEit Transfer — SQLi to RCE</div>
+                  <div class="meta">1 ASSET · 24MO · <span class="tag-kev">KEV</span> · <span class="tag-exploit">EXPL</span></div>
+                </div>
+                <span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">9.8</span></span>
+              </div>
+              <div class="finding-card">
+                <div class="dot"></div>
+                <div style="min-width:0">
+                  <div class="cve">CVE-2023-23397</div>
+                  <div class="name">Outlook NTLM credential leak</div>
+                  <div class="meta">1 ASSET · 26MO · <span class="tag-kev">KEV</span> · <span class="tag-exploit">EXPL</span></div>
+                </div>
+                <span class="sev" data-s="HIGH"><span class="lab">HIGH</span><span class="num">9.8</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone-glow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CVE COVERAGE
+     ============================================================ -->
+<section class="s" id="cves">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="eyebrow">CVE coverage</div>
+      <h2 class="h2">We track real-world exploitation, not theoretical risk.</h2>
+      <p class="lead">Hundreds of thousands of CVEs is table stakes. What matters is which of them an attacker is using against you <em>today</em>. VEX surfaces FIRST EPSS, CISA KEV, and known ransomware attribution as first-class signals on every finding.</p>
+    </div>
+
+    <div class="cve-table">
+      <div class="cve-row head">
+        <div>CVE</div>
+        <div>Vulnerability</div>
+        <div>CVSS</div>
+        <div>EPSS</div>
+        <div>KEV</div>
+        <div>Used by</div>
+      </div>
+      <div class="cve-row">
+        <div class="cve-id">CVE-2021-44228</div>
+        <div class="cve-name">Log4Shell — Apache Log4j2 JNDI RCE</div>
+        <div><span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">10.0</span></span></div>
+        <div class="epss-cell"><span>94%</span><div class="epss-bar"><b style="width:94%"></b></div></div>
+        <div class="kev-yes">2021-12-10</div>
+        <div class="ransom">Conti · AvosLocker</div>
+      </div>
+      <div class="cve-row">
+        <div class="cve-id">CVE-2023-34362</div>
+        <div class="cve-name">MOVEit Transfer — SQLi to RCE</div>
+        <div><span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">9.8</span></span></div>
+        <div class="epss-cell"><span>94%</span><div class="epss-bar"><b style="width:94%"></b></div></div>
+        <div class="kev-yes">2023-06-02</div>
+        <div class="ransom">Cl0p (TA505)</div>
+      </div>
+      <div class="cve-row">
+        <div class="cve-id">CVE-2024-3094</div>
+        <div class="cve-name">XZ Utils — liblzma upstream backdoor</div>
+        <div><span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">10.0</span></span></div>
+        <div class="epss-cell"><span>70%</span><div class="epss-bar"><b style="width:70%; background: var(--sev-high)"></b></div></div>
+        <div class="dim">not listed</div>
+        <div class="ransom">supply-chain · pre-auth SSH</div>
+      </div>
+      <div class="cve-row">
+        <div class="cve-id">CVE-2024-21887</div>
+        <div class="cve-name">Ivanti Connect Secure — command injection</div>
+        <div><span class="sev" data-s="CRIT"><span class="lab">CRIT</span><span class="num">9.1</span></span></div>
+        <div class="epss-cell"><span>94%</span><div class="epss-bar"><b style="width:94%"></b></div></div>
+        <div class="kev-yes">2024-01-10</div>
+        <div class="ransom">UNC5221 (suspected APT)</div>
+      </div>
+      <div class="cve-row">
+        <div class="cve-id">CVE-2023-23397</div>
+        <div class="cve-name">Outlook — NTLM credential leak</div>
+        <div><span class="sev" data-s="HIGH"><span class="lab">HIGH</span><span class="num">9.8</span></span></div>
+        <div class="epss-cell"><span>92%</span><div class="epss-bar"><b style="width:92%"></b></div></div>
+        <div class="kev-yes">2023-03-14</div>
+        <div class="ransom">APT28 / Fancy Bear</div>
+      </div>
+    </div>
+
+    <div class="mono" style="font-size:12px; color:var(--dim); letter-spacing:0.04em; margin-top:24px;">
+      Sample rows. KEV dates from CISA; scores are an illustrative mid-2025 snapshot, not a live feed.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     INTEGRATIONS
+     ============================================================ -->
+<section class="s" id="integrations" style="background: var(--bg-2);">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="eyebrow">Planned integrations</div>
+      <h2 class="h2">Designed to fit the stack you already have.</h2>
+      <p class="lead">Alerts where your team already lives. Tickets where engineers already triage. Identity where ownership already maps.</p>
+    </div>
+
+    <div class="int-grid">
+      <div class="int-cell"><div class="ico">SL</div><div class="n">Slack</div><div class="k">Alerts</div></div>
+      <div class="int-cell"><div class="ico">JR</div><div class="n">Jira</div><div class="k">Ticketing</div></div>
+      <div class="int-cell"><div class="ico">PD</div><div class="n">PagerDuty</div><div class="k">Paging</div></div>
+      <div class="int-cell"><div class="ico">GH</div><div class="n">GitHub</div><div class="k">Code scan</div></div>
+      <div class="int-cell"><div class="ico">OK</div><div class="n">Okta</div><div class="k">Identity</div></div>
+      <div class="int-cell"><div class="ico">AW</div><div class="n">AWS</div><div class="k">Cloud</div></div>
+      <div class="int-cell"><div class="ico">GC</div><div class="n">GCP</div><div class="k">Cloud</div></div>
+      <div class="int-cell"><div class="ico">AZ</div><div class="n">Azure</div><div class="k">Cloud</div></div>
+      <div class="int-cell"><div class="ico">SP</div><div class="n">Splunk</div><div class="k">SIEM</div></div>
+      <div class="int-cell"><div class="ico">DT</div><div class="n">Datadog</div><div class="k">Observability</div></div>
+      <div class="int-cell"><div class="ico">SN</div><div class="n">ServiceNow</div><div class="k">ITSM</div></div>
+      <div class="int-cell"><div class="ico">TF</div><div class="n">Terraform</div><div class="k">IaC</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PRICING
+     ============================================================ -->
+<section class="s" id="pricing">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="eyebrow">Concept pricing</div>
+      <h2 class="h2">Priced per asset. No SDR call required.</h2>
+    </div>
+
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="tier">Starter</div>
+        <div>
+          <div class="num">$0</div>
+          <div class="per" style="margin-top:6px;">free up to 50 assets</div>
+        </div>
+        <ul>
+          <li>50 assets</li>
+          <li>Daily scan</li>
+          <li>EPSS + KEV signals</li>
+          <li>1 user</li>
+          <li>Email alerts</li>
+        </ul>
+        <a href="app.html" class="btn cta">Try the demo</a>
+      </div>
+      <div class="price-card feature">
+        <div class="tier">Team</div>
+        <div>
+          <div class="num">$2<span style="font-size:24px; color:var(--dim); font-weight:500;">/asset/mo</span></div>
+          <div class="per" style="margin-top:6px;">billed annually · min 100 assets</div>
+        </div>
+        <ul>
+          <li>Up to 5,000 assets</li>
+          <li>Adaptive-rate scanning</li>
+          <li>Full EPSS · KEV · ExploitDB · GreyNoise</li>
+          <li>Unlimited users · SSO via Okta / Google / Entra</li>
+          <li>Slack · Jira · PagerDuty</li>
+          <li>API + webhooks</li>
+        </ul>
+        <a href="app.html" class="btn btn-primary cta">Try the demo →</a>
+      </div>
+      <div class="price-card">
+        <div class="tier">Enterprise</div>
+        <div>
+          <div class="num">Custom</div>
+          <div class="per" style="margin-top:6px;">scoped to scope</div>
+        </div>
+        <ul>
+          <li>Unlimited assets</li>
+          <li>Self-hosted scanner cluster</li>
+          <li>Air-gap mode</li>
+          <li>Dedicated CVE analyst (TAM)</li>
+          <li>SAML · SCIM · IP allowlists</li>
+          <li>Bring-your-own KEV feed</li>
+          <li>Custom SLA</li>
+        </ul>
+        <a href="app.html" class="btn cta">Try the demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CTA BAND
+     ============================================================ -->
+<section class="cta-band" id="cta">
+  <div class="wrap">
+    <div class="eyebrow" style="justify-content:center;">Get started</div>
+    <h2 class="h2">Put the scanner in the hands that fix things.</h2>
+    <p class="lead">This is a design prototype with sample data. Tap through the app to see how triage would work.</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="app.html" class="btn btn-primary">Open the live demo →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#" class="wordmark"><span class="b">[</span>VEX<span class="b">]</span></a>
+        <div class="foot-tag">Vulnerability Exploitability Exchange. Built for the practitioner on call. Mobile-first by design.</div>
+      </div>
+      <div>
+        <div class="foot-h">Product</div>
+        <div class="foot-links">
+          <a href="#product">Scanner</a>
+          <a href="#cves">CVE feed</a>
+          <a href="#integrations">Integrations</a>
+          <a href="#pricing">Pricing</a>
+          <a href="app.html">Live demo</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>PitchVuln · a design prototype by Saahil Kapoor. VEX is not a real company.</div>
+      <div>SAMPLE DATA · NOTHING IS SCANNED</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     terminal feed animation
+     ============================================================ -->
+<script>
+(() => {
+  const feed = document.getElementById('term-feed');
+  const tail = document.getElementById('term-tail');
+  if (!feed) return;
+
+  const HOSTS = [
+    'web-edge-01.prd.us-east-1',
+    'web-edge-02.prd.us-east-1',
+    'api-gw-09.prd.eu-west-1',
+    'app-04.prd.us-west-2',
+    'kafka-broker-3.dat.us-east-1',
+    'rds-primary.prd',
+    'redis-cache-2.prd',
+    'bastion-02.prd',
+    'jenkins-ci.dev.internal',
+    'moveit-xfer-01.dmz',
+    'exchange-mbx-02.corp',
+    'vpn-ivanti-01.dmz',
+    'vpn-ivanti-02.dmz',
+    'cloudfront-d2x9k',
+    's3-public-asset-cdn',
+    'finops-warehouse-01',
+  ];
+  const HITS = [
+    { tag: 'CRIT', cve: 'CVE-2021-44228', note: 'log4j 2.14.1 — JNDI callback' },
+    { tag: 'CRIT', cve: 'CVE-2024-21887', note: 'ICS 22.6R2 — uid=0 callback' },
+    { tag: 'HIGH', cve: 'CVE-2023-23397', note: 'SMB egress not blocked' },
+    { tag: 'CRIT', cve: 'CVE-2023-34362', note: 'moveit 2023 — SQL error leaked' },
+    { tag: 'CRIT', cve: 'CVE-2024-3094',  note: 'xz 5.6.0 — liblzma hash match' },
+  ];
+
+  let lineCount = 0;
+  const maxLines = 13;
+
+  function escapeHtml(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+  function addLine(state, host, body) {
+    const line = document.createElement('div');
+    line.className = 'term-line';
+    const sym = state === 'ok' ? '✓' : state === 'hit' ? '!' : state === 'run' ? '↻' : '·';
+    line.innerHTML = `<span class="gut ${state}">${sym}</span><span class="body">${escapeHtml(host)}<span class="sep">—</span>${body}</span>`;
+    feed.appendChild(line);
+    lineCount++;
+    if (lineCount > maxLines) {
+      feed.removeChild(feed.firstElementChild);
+      lineCount--;
+    }
+  }
+
+  // priming output
+  addLine('ok',  'web-edge-01.prd.us-east-1',     '<span class="ok-tag">clean</span>');
+  addLine('hit', 'web-edge-02.prd.us-east-1',     '<span class="hit-tag">CRIT CVE-2021-44228</span> <span class="dim">log4j 2.14.1 — JNDI callback</span>');
+  addLine('ok',  'api-gw-09.prd.eu-west-1',       '<span class="ok-tag">clean</span>');
+  addLine('run', 'app-04.prd.us-west-2',          '<span class="dim">scanning… plugin 9248 of 12,041</span>');
+
+  function tick() {
+    // resolve last run line
+    const lines = feed.querySelectorAll('.term-line');
+    const runLine = [...lines].find(l => l.querySelector('.gut.run'));
+    if (runLine) {
+      const host = runLine.querySelector('.body').firstChild.textContent;
+      runLine.remove();
+      lineCount--;
+      const hit = Math.random() < 0.28;
+      if (hit) {
+        const h = HITS[Math.floor(Math.random() * HITS.length)];
+        addLine('hit', host, `<span class="hit-tag">${h.tag} ${h.cve}</span> <span class="dim">${h.note}</span>`);
+      } else {
+        addLine('ok', host, '<span class="ok-tag">clean</span>');
+      }
+    }
+    // start next run
+    const nextHost = HOSTS[Math.floor(Math.random() * HOSTS.length)];
+    addLine('run', nextHost, `<span class="dim">scanning… plugin ${Math.floor(Math.random() * 3000) + 8000} of 12,041</span>`);
+  }
+
+  setInterval(tick, 1500);
+
+  // clock
+  const clock = document.getElementById('term-clock');
+  setInterval(() => {
+    const d = new Date();
+    clock.textContent = d.toISOString().slice(11, 19) + ' UTC';
+  }, 1000);
+})();
+</script>
+
+</body>
+</html>
