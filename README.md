@@ -1,8 +1,8 @@
-# PitchVuln
+# VEX
 
-A design prototype for a vulnerability scanner built for the person on call, not the dashboard. The product in the UI is called VEX.
+A design prototype for a vulnerability scanner built for the person on call, not the dashboard.
 
-**[Live demo](https://saahilkapoorr.github.io/pitchvuln/app.html)** · [Landing page](https://saahilkapoorr.github.io/pitchvuln/)
+**[Live demo](https://saahilkapoorr.github.io/vex/app.html)** · [Landing page](https://saahilkapoorr.github.io/vex/)
 
 ![Walkthrough: findings, evidence, impact, fix](docs/demo.gif)
 
