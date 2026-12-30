@@ -5,96 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VEX Pitch: from exploited CVE to cold email</title>
 <meta name="description" content="A design prototype for security SDRs and AEs. Pick an exploited CVE, what you sell and who you're writing to, and get a short, honest cold email.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171D20'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%237ADBE0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"/>
+<link rel="stylesheet" href="styles.css"/>
 <style>
-:root{--bg:#07090A;--surf:#10151A;--line:rgba(255,255,255,.08);--text:#E7ECEE;--dim:#7C8388;--cy:#2DF5FF;--red:#FF2E3D;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--sans:"IBM Plex Sans",system-ui,sans-serif}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--text);font:16px/1.55 var(--sans)}
-a{color:var(--cy)}
+html{scroll-behavior:smooth}
+.pitch h1,.pitch h2,.pitch p,.pitch ul{margin:0}
+.pitch header{padding:48px 0 0;max-width:760px}
+.pitch h1{font-size:clamp(30px,4.4vw,44px);line-height:1.14;letter-spacing:-.025em;font-weight:600;text-wrap:balance}
+.pitch header p{margin-top:24px;color:var(--text-2);max-width:62ch}
+.pitch h2,.pitch legend{font-size:18px;font-weight:600;line-height:1.4}
+.small,.tag{color:var(--dim);font-size:14px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
 
-:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.banner{border-bottom:1px solid var(--line);background:var(--surf);color:var(--dim);font-size:13px;text-align:center;padding:8px 20px}
-nav{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
-nav a{display:inline-flex;align-items:center;min-height:52px;text-decoration:none;font-size:15px;color:var(--text)}
-nav a:hover{color:var(--cy)}
-nav .mark{font:600 18px var(--mono);color:var(--cy)}
-header{padding:48px 0 36px;max-width:800px}
-h1{font-size:clamp(29px,5.2vw,48px);line-height:1.12;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
-header p{margin-top:16px;color:#B4BCC0;max-width:62ch}
-h2{font-size:18px;font-weight:600;line-height:1.3}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:20px}
-.tag{display:inline-block;font:500 12px var(--mono);color:var(--cy);border:1px solid rgba(45,245,255,.35);border-radius:4px;padding:3px 8px}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
-.acct{display:grid;gap:20px}
-.acct p{margin-top:10px;color:#B4BCC0}
-
+.acct{display:grid;gap:32px;padding-top:80px}
+.acct p{margin-top:12px;color:var(--text-2)}
+.acct p.small{color:var(--dim)}
+.acct strong{font-weight:600;color:var(--text)}
 .sig{list-style:none;padding:0}
-.sig li{padding:10px 0 10px 14px;border-left:2px solid var(--line);color:var(--dim);font-size:15px}
-.sig li.on{border-color:var(--cy);color:var(--text)}
-.sig b{font-weight:500;color:var(--text)}
-.tool{display:grid;gap:32px;padding:36px 0 56px}
+.sig li{padding:0 0 18px;color:var(--dim);font-size:15px}
+.sig li:last-child{padding-bottom:0}
+.sig b{font-weight:500;color:var(--text-2)}
+.sig li.on{color:var(--text-2)}
+.sig li.on b{color:var(--accent-text)}
+
+.tool{display:grid;gap:56px;padding:88px 0 96px}
 .tool>*{min-width:0}
-fieldset{border:0;padding:0;min-width:0;margin-bottom:28px}
-legend{font-size:18px;font-weight:600;padding:0;margin-bottom:12px}
-.opts{display:grid;gap:8px}
+fieldset{border:0;padding:0;min-width:0;margin:0 0 40px}
+.pitch legend{padding:0;margin-bottom:12px}
+.opts{display:grid;gap:4px}
 .opt{position:relative;display:block;cursor:pointer}
-.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.opt .box{display:block;height:100%;min-height:48px;padding:12px 14px;background:var(--surf);border:1px solid var(--line);border-radius:8px}
-.opt:hover .box{border-color:rgba(255,255,255,.24)}
-.opt input:checked+.box{border-color:var(--cy);background:rgba(45,245,255,.07)}
-.opt input:focus-visible+.box{outline:2px solid var(--cy);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font:500 13px/1.5 var(--mono)}
-
-.row .kev{color:var(--red)}
-.name{display:block;font-weight:500;line-height:1.35}
-.row+.name{margin-top:4px}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt .box{position:relative;display:block;height:100%;min-height:48px;padding:12px 16px 12px 44px;border-radius:12px}
+.opt .box::before{content:"";position:absolute;left:14px;top:15px;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--dim)}
+.opt:hover .box{background:var(--surface)}
+.opt input:checked+.box{background:var(--surface)}
+.opt input:checked+.box::before{box-shadow:inset 0 0 0 5.5px var(--accent)}
+.opt input:focus-visible+.box{outline:2px solid var(--accent-text);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.name{display:block;font-weight:500;line-height:1.5}
 .desc{display:block;color:var(--dim);font-size:14px}
-.jump{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--cy);border-radius:8px;text-decoration:none;font-weight:500}
-#out{scroll-margin-top:16px}
-.mail{margin-top:12px;padding:0;overflow:hidden}
-.meta{display:flex;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:15px}
-.meta span{color:var(--dim);flex:0 0 56px}
-.meta strong{font-weight:600}
-#body{padding:20px;white-space:pre-line;max-width:64ch}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid var(--line)}
-button{font:600 15px var(--sans);min-height:46px;padding:0 20px;border:0;border-radius:6px;background:var(--cy);color:#07090A;cursor:pointer}
-button:hover{background:#8AF9FF}
-.small{color:var(--dim);font-size:14px}
-.why{margin-top:28px}
+.jump{width:100%}
 
-.why ul{list-style:none;padding:0;margin-top:8px}
-.why li{padding:14px 0;border-top:1px solid var(--line);color:#B4BCC0}
-.why li:first-child{border-top:0}
-.why b{display:block;color:var(--text);font-weight:600}
-footer{border-top:1px solid var(--line);padding:24px 0 40px}
-footer p{max-width:75ch}
+#out{scroll-margin-top:24px}
+.mail{margin-top:16px;border-radius:18px;background:var(--surface);padding:28px}
+.meta{display:flex;gap:12px;font-size:15px}
+.meta+.meta{margin-top:6px}
+.meta span{color:var(--dim);flex:0 0 60px}
+.meta strong{font-weight:600}
+#body{margin-top:22px;padding-top:22px;border-top:1px solid var(--line);white-space:pre-line;max-width:64ch;line-height:1.6}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:28px}
+.why{margin-top:40px}
+.why ul{list-style:none;padding:0;margin-top:16px}
+.why li{color:var(--text-2)}
+.why li+li{margin-top:20px}
+.why b{display:block;color:var(--text);font-weight:500}
+.pitch footer{padding:0 0 56px}
+.pitch footer p{max-width:75ch}
 @media(min-width:520px){#cats .opts,#roles .opts{grid-template-columns:1fr 1fr}}
 @media(min-width:900px){
- header{padding:72px 0 44px}
- .acct{grid-template-columns:5fr 7fr;gap:40px;padding:28px}
- .tool{grid-template-columns:5fr 7fr;gap:40px;align-items:start;padding-top:48px}
- #out{position:sticky;top:24px}
+ .acct{grid-template-columns:5fr 7fr;gap:64px}
+ .tool{grid-template-columns:5fr 7fr;gap:64px;align-items:start}
+ #out{position:sticky;top:32px}
  .jump{display:none}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:519px){.mail{padding:22px 20px}.bar .btn{width:100%}}
 </style>
-
 </head>
 <body>
-<div class="banner">Design prototype by Saahil Kapoor. Example company is made up. Nothing is scanned or sent.</div>
-<div class="wrap">
-<nav aria-label="Main"><a class="mark" href="index.html">[VEX]</a><a href="app.html">Triage app</a></nav>
+<p class="notice">Design prototype by Saahil Kapoor. Example company is made up. Nothing is scanned or sent.</p>
+<div class="wrap pitch">
+<nav class="site-nav" aria-label="Main"><a class="mark" href="index.html">[VEX]</a><a href="app.html">Triage app</a></nav>
 <main>
 <header>
   <h1>For security SDRs and AEs: turn this morning's exploited CVE into outbound worth replying to.</h1>
   <p>Pick a vulnerability attackers have really used, what you sell, and who on the security team you're writing to. You get a short email that says what you saw, how you can help, and where your product stops. The four CVEs here are well-known past cases, so you can check every detail.</p>
 </header>
 
-<section class="card acct" aria-labelledby="acct-h">
+<section class="acct" aria-labelledby="acct-h">
   <div>
     <div class="top"><h2 id="acct-h">The example account</h2><span class="tag">Made-up example</span></div>
     <p><strong>Harbor &amp; Pine Logistics</strong> is a fictional mid-size freight company in Chicago with about 900 people. Its CISO, Dana Whitfield, and everyone on her security team are fictional too.</p>
@@ -109,17 +99,17 @@ footer p{max-width:75ch}
     <fieldset id="cves"><legend>1. Pick a CVE</legend><div class="opts"></div></fieldset>
     <fieldset id="cats"><legend>2. Pick what you sell</legend><div class="opts"></div></fieldset>
     <fieldset id="roles"><legend>3. Pick who you're writing to</legend><div class="opts"></div></fieldset>
-    <a class="jump" href="#out">See the email</a>
+    <a class="btn jump" href="#out">See the email</a>
   </form>
   <section id="out" aria-labelledby="out-h">
     <div class="top"><h2 id="out-h">Your email</h2><span class="tag">Template-based demo</span></div>
     <noscript><p>This demo needs JavaScript to build the email.</p></noscript>
-    <div class="card mail">
+    <div class="mail">
       <div class="meta"><span>To</span><div id="to"></div></div>
 
       <div class="meta"><span>Subject</span><strong id="subject"></strong></div>
       <div id="body"></div>
-      <div class="bar"><span class="small" id="count"></span><button type="button" id="copy">Copy email</button></div>
+      <div class="bar"><span class="small" id="count"></span><button type="button" class="btn btn-primary" id="copy">Copy email</button></div>
     </div>
     <p class="small" id="status" role="status" style="min-height:22px;margin-top:8px"></p>
     <div class="why"><h2>Why this works</h2><ul id="why"></ul></div>
@@ -206,9 +196,9 @@ const $ = id => document.getElementById(id);
 const fill = (box, group, data, html) => document.querySelector(`#${box} .opts`).innerHTML = Object.entries(data).map(([k, d], i) =>
   `<label class="opt"><input type="radio" name="${group}" value="${k}"${i ? "" : " checked"}><span class="box">${html(d)}</span></label>`).join("");
 
-fill("cves", "cve", CVES, c => `<span class="row"><span>${c.id}</span><span class="kev">KEV ${c.kev}</span></span><span class="name">${c.name}</span><span class="desc">${c.desc}</span>`);
+fill("cves", "cve", CVES, c => `<span class="name">${c.name}</span><span class="desc">${c.desc}</span><span class="row"><span>${c.id}</span><span>KEV ${c.kev}</span></span>`);
 fill("cats", "cat", CATS, c => `<span class="name">${c.name}</span>`);
-fill("roles", "role", ROLES, r => `<span class="name">${r.title}</span><span class="desc">${r.who} (made up)</span>`);
+fill("roles", "role", ROLES, r => `<span class="name">${r.title}</span><span class="desc">${r.who} (made\u00a0up)</span>`);
 $("signals").innerHTML = Object.entries(CVES).map(([k, c]) => `<li data-k="${k}"><b>${c.name}</b><br>${c.signal}</li>`).join("");
 
 function render(announce){

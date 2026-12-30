@@ -1,8 +1,9 @@
-// Shared atoms: severity block, icons, status pill, etc.
+// Shared atoms: icons, severity score, status, section, display helpers
 
 // ── icons (inline svg) ──────────────────────────────────────────
 const Icon = ({ name, size = 18, ...rest }) => {
   const props = {
+    'aria-hidden': true,
     width: size, height: size, viewBox: '0 0 24 24',
     fill: 'none', stroke: 'currentColor', strokeWidth: 1.6,
     strokeLinecap: 'round', strokeLinejoin: 'round',
@@ -45,28 +46,33 @@ const Icon = ({ name, size = 18, ...rest }) => {
   return <svg {...props}>{paths[name] || null}</svg>;
 };
 
-// ── severity block ──────────────────────────────────────────────
-const Sev = ({ sev, score, large = false }) => (
-  <span className={'sev' + (large ? ' sev-lg' : '')} data-s={sev}>
-    <span className="lab">{sev}</span>
-    <span className="num">{score.toFixed(1)}</span>
-  </span>
+// ── severity: score first, word second ─────────────────────────
+const SEV_WORD = { CRIT: 'Critical', HIGH: 'High', MED: 'Medium', LOW: 'Low' };
+const Score = ({ sev, score }) => (
+  <div className="score" data-s={sev}><b>{score.toFixed(1)}</b>{SEV_WORD[sev]}</div>
 );
 
-// ── asset-kind icon ─────────────────────────────────────────────
-const AssetIcon = ({ kind, size = 14 }) => {
-  const map = { web: 'globe', host: 'server', vpn: 'vpn', db: 'box' };
-  return <Icon name={map[kind] || 'server'} size={size} />;
-};
-
-// ── tiny utility components ─────────────────────────────────────
-const Eyebrow = ({ children, noLine }) => (
-  <div className={'eyebrow' + (noLine ? ' no-line' : '')}>{children}</div>
+// ── small pieces ────────────────────────────────────────────────
+const Section = ({ title, children }) => (
+  <section className="section"><h2>{title}</h2>{children}</section>
 );
 
 const Chip = ({ on, onClick, children }) => (
-  <div className={'chip' + (on ? ' on' : '')} onClick={onClick}>{children}</div>
+  <button type="button" className="chip" aria-pressed={!!on} onClick={onClick}>{children}</button>
 );
+
+const STATUS_WORD = { open: 'Open', triaged: 'Triaged', fixed: 'Fixed' };
+const Status = ({ st }) => <span className="status" data-st={st}>{STATUS_WORD[st]}</span>;
+
+// ── display helpers (data.js stays as is) ───────────────────────
+// 'Log4Shell — Apache Log4j2 JNDI RCE' → ['Log4Shell', 'Apache Log4j2 JNDI RCE']
+const splitName = (name) => {
+  const [head, ...rest] = name.split(' — ');
+  const tail = rest.join(' ');
+  return [head, tail.charAt(0).toUpperCase() + tail.slice(1)];
+};
+const commas = (s) => s.replace(/ · /g, ', ');
+const plural = (n, word) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 
 // ── relative time ──────────────────────────────────────────────
 const relAge = (days) => {
@@ -78,4 +84,4 @@ const relAge = (days) => {
   return y >= 4 ? `${y.toFixed(1)}y` : `${Math.round(y * 12)}mo`;
 };
 
-Object.assign(window, { Icon, Sev, AssetIcon, Eyebrow, Chip, relAge });
+Object.assign(window, { Icon, Score, SEV_WORD, Section, Chip, Status, splitName, commas, plural, relAge });
