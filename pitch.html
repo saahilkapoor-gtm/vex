@@ -201,6 +201,11 @@ fill("cats", "cat", CATS, c => `<span class="name">${c.name}</span>`);
 fill("roles", "role", ROLES, r => `<span class="name">${r.title}</span><span class="desc">${r.who} (made\u00a0up)</span>`);
 $("signals").innerHTML = Object.entries(CVES).map(([k, c]) => `<li data-k="${k}"><b>${c.name}</b><br>${c.signal}</li>`).join("");
 
+// pitch.html?cve=CVE-2024-21887 opens with that CVE picked. Unknown values are ignored.
+const wanted = (new URLSearchParams(location.search).get("cve") || "").toUpperCase();
+const wantedKey = Object.keys(CVES).find(k => CVES[k].id === wanted);
+if (wantedKey) document.querySelector(`input[name="cve"][value="${wantedKey}"]`).checked = true;
+
 function render(announce){
   const f = $("form").elements, key = f.cve.value, c = CVES[key], s = CATS[f.cat.value], r = ROLES[f.role.value];
   const [fit, pitch] = c.fits[f.cat.value];

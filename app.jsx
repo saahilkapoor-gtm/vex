@@ -69,6 +69,46 @@ function useLiveScan(speed) {
   };
 }
 
+// ── sample text alert ──────────────────────────────────────────
+// Slides in once per visit. Nothing is sent and no feed is watched.
+const ALERT_DELAY = 3500;   // after opening
+const ALERT_STAY = 12000;   // then it leaves by itself, unless hovered or focused
+
+function TextAlert({ blocked }) {
+  const [due, setDue] = React.useState(false);
+  const [closed, setClosed] = React.useState(false);
+  const [held, setHeld] = React.useState(false);
+  // blocked: a finding is open, so stay clear of its Back button
+  const show = due && !closed && !blocked;
+
+  React.useEffect(() => {
+    const id = setTimeout(() => setDue(true), ALERT_DELAY);
+    return () => clearTimeout(id);
+  }, []);
+  React.useEffect(() => {
+    if (!show || held) return;
+    const id = setTimeout(() => setClosed(true), ALERT_STAY);
+    return () => clearTimeout(id);
+  }, [show, held]);
+
+  return (
+    <div role="status">
+      {due && (
+        <div className="text-alert" data-show={show}
+          onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
+          onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+          <a href="pitch.html?cve=CVE-2024-21887#out">
+            <b>VEX</b>
+            <span>New on CISA's exploited list (sample): Ivanti Connect Secure, CVE-2024-21887. Harbor &amp; Pine Logistics may run it. Want the pitch?</span>
+            <small>Sample alert. This prototype does not send texts or watch live feeds.</small>
+          </a>
+          <button type="button" aria-label="Dismiss alert" onClick={() => setClosed(true)}><Icon name="close" size={16}/></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── main App ────────────────────────────────────────────────────
 function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
@@ -134,6 +174,8 @@ function App() {
     <div className="stage">
       <IOSDevice width={402} height="clamp(600px, calc(100dvh - 84px), 874px)" dark={t.theme === 'dark'}>
         <div className={'app' + (t.theme === 'light' ? ' theme-light' : '')}>
+          <TextAlert blocked={!!currentFinding}/>
+
           <div className="screen" {...behind}>
             {tab === 'scan'     && <ScanScreen scan={scan} onStart={() => scan.setRunning(true)} onPause={() => scan.setRunning(false)} recentScans={window.VEX_DATA.recentScans} openFindings={() => go('findings')} notBuilt={notBuilt}/>}
             {tab === 'findings' && <FindingsScreen findings={displayFindings} openFinding={openFinding}/>}

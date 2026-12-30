@@ -12,6 +12,7 @@ A design prototype for a vulnerability scanner built for the person on call, not
 
 - Watch the simulated scan tick through hosts
 - Filter findings and open one to see Evidence, Impact and Fix
+- Get a sample text alert a few seconds after opening the app, and tap it to open the pitch for that CVE
 - Change status, owner and due date on a finding
 
 ## The idea
@@ -22,6 +23,7 @@ Most scanners hand you a dashboard. This one leads with what decides the fix ord
 
 This is a front-end prototype. Nothing is scanned.
 
+- Text alerts are samples. Nothing is sent and no feed is watched.
 - CVE IDs are real. KEV listings follow the CISA catalog. EPSS values are an illustrative mid-2025 snapshot.
 - Hosts, assets, evidence, users and integrations are made up.
 
