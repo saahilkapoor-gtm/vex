@@ -6,7 +6,7 @@ Vulnerability triage for the person on call, not the dashboard. Explore it with 
 
 **[Pitch generator](https://saahilkapoor-gtm.github.io/vex/pitch.html)**: for security SDRs and AEs. Pick an exploited CVE, what you sell and who you are writing to, and get a short email. The example company, Harbor & Pine Logistics, is made up, and the emails come from templates.
 
-![Walkthrough: findings, evidence, impact, fix](docs/demo.gif)
+![Screenshot of the live demo](https://saahilkapoor-gtm.github.io/images/vex-pitch.png)
 
 ## What you can try
 
