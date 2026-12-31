@@ -61,7 +61,7 @@ const Chip = ({ on, onClick, children }) => (
   <button type="button" className="chip" aria-pressed={!!on} onClick={onClick}>{children}</button>
 );
 
-const STATUS_WORD = { open: 'Open', triaged: 'Triaged', fixed: 'Fixed' };
+const STATUS_WORD = { open: 'Open', triaged: 'Triaged', fixed: 'Fixed', cleared: 'Not affected' };
 const Status = ({ st }) => <span className="status" data-st={st}>{STATUS_WORD[st]}</span>;
 
 // ── display helpers (data.js stays as is) ───────────────────────

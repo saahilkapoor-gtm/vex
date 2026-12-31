@@ -239,5 +239,5 @@ function Tweaks({ t, setTweak }) {
   );
 }
 
+// org.jsx decides whether to show this sample app or the user's own org
 window.App = App;
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
