@@ -2,9 +2,9 @@
 
 A design prototype for a vulnerability scanner built for the person on call, not the dashboard.
 
-**[Live demo](https://saahilkapoorr.github.io/vex/app.html)** · [Landing page](https://saahilkapoorr.github.io/vex/)
+**[Live demo](https://saahilkapoor-gtm.github.io/vex/app.html)** · [Landing page](https://saahilkapoor-gtm.github.io/vex/)
 
-**[Pitch generator](https://saahilkapoorr.github.io/vex/pitch.html)**: for security SDRs and AEs. Pick an exploited CVE, what you sell and who you are writing to, and get a short email. The example company, Harbor & Pine Logistics, is made up, and the emails come from templates.
+**[Pitch generator](https://saahilkapoor-gtm.github.io/vex/pitch.html)**: for security SDRs and AEs. Pick an exploited CVE, what you sell and who you are writing to, and get a short email. The example company, Harbor & Pine Logistics, is made up, and the emails come from templates.
 
 ![Walkthrough: findings, evidence, impact, fix](docs/demo.gif)
 
