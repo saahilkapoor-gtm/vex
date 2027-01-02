@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>VEX: vulnerability triage from the on-call phone</title>
+<title>VEX: vulnerability triage for whoever is on call</title>
 <meta name="description" content="A design prototype for a vulnerability scanner built for the person on call. Try sample data or enter your own inventory. Nothing is scanned."/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171D20'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%237ADBE0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -17,9 +17,8 @@
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 36px; }
 
   /* the one visual: the Findings screen, built from the app's own styles */
-  .phone { width: 100%; max-width: 350px; height: 690px; margin: 0 auto; border-radius: 44px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14); position: relative; }
-  .phone::before { content: ''; position: absolute; z-index: 1; top: 12px; left: 50%; width: 104px; height: 30px; margin-left: -52px; border-radius: 15px; background: #000; }
-  .phone .app { --safe-top: 72px; }
+  .phone { width: 100%; max-width: 480px; margin: 0 auto; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14); position: relative; }
+  .phone .app { --safe-top: 28px; }
   .phone .screen { overflow: hidden; padding: 0 24px; display: block; }
   .phone .head { padding-bottom: 8px; }
 
@@ -54,7 +53,7 @@
 
   @media (min-width: 720px) { .points { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
   @media (min-width: 900px) {
-    .texts { grid-template-columns: 1fr 440px; gap: 72px; align-items: center; } .hero { grid-template-columns: 1fr 370px; gap: 72px; align-items: center; } }
+    .texts { grid-template-columns: 1fr 440px; gap: 72px; align-items: center; } .hero { grid-template-columns: 1fr 480px; gap: 72px; align-items: center; } }
   @media (max-width: 719px) {
     .points, .texts, .cves { padding-top: 88px; }
     footer { margin-top: 88px; }
@@ -79,10 +78,10 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <h1>Vulnerability triage from the on-call phone.</h1>
+        <h1>Vulnerability triage for whoever is on call.</h1>
         <p>VEX is a design prototype of a vulnerability scanner for the person who actually fixes things, not the dashboard.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="app.html">Open the app</a>
+          <a class="btn btn-primary" href="app.html">Try it with sample data</a>
           <a class="btn btn-text" href="pitch.html">Pitch generator</a>
         </div>
       </div>

@@ -109,6 +109,13 @@ function TextAlert({ blocked }) {
   );
 }
 
+// what a visitor changed in the sample, kept in their browser
+const SAMPLE_KEY = 'vex.sample.v1';
+function readSample() {
+  try { const s = JSON.parse(localStorage.getItem(SAMPLE_KEY)); if (s && s.status && s.owners) return s; } catch (e) { /* start clean */ }
+  return { status: {}, owners: {} };
+}
+
 // ── main App ────────────────────────────────────────────────────
 function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
@@ -116,10 +123,14 @@ function App() {
   const [detailId, setDetailId] = React.useState(null);
   const [toast, setToast] = React.useState(null);
   // overrides for finding status (so user actions persist in-session)
-  const [statusOverrides, setStatusOverrides] = React.useState({});
+  const [statusOverrides, setStatusOverrides] = React.useState(() => readSample().status);
 
-  // owner and due date per finding, kept in-session like status
-  const [assignments, setAssignments] = React.useState({});
+  // owner and due date per finding, saved in this browser like status
+  const [assignments, setAssignments] = React.useState(() => readSample().owners);
+  React.useEffect(() => {
+    try { localStorage.setItem(SAMPLE_KEY, JSON.stringify({ status: statusOverrides, owners: assignments })); } catch (e) { /* storage is off */ }
+  }, [statusOverrides, assignments]);
+  const wide = useWide();
   const toastTimer = React.useRef(null);
 
   const scan = useLiveScan(t.scanSpeed);
@@ -168,12 +179,11 @@ function App() {
   const go = (next) => { setToast(null); setDetailId(null); setTab(next); };
   const openFinding = (id) => { setToast(null); setDetailId(id); };
   // while a finding is open, the screen behind it is out of reach
-  const behind = currentFinding ? { inert: '' } : {};
+  const behind = currentFinding && !wide ? { inert: '' } : {};
 
   return (
-    <div className="stage">
-      <IOSDevice width={402} height="clamp(600px, calc(100dvh - 84px), 874px)" dark={t.theme === 'dark'}>
-        <div className={'app' + (t.theme === 'light' ? ' theme-light' : '')}>
+    <div className="stage desk-stage">
+        <div className={'app desk' + (currentFinding ? ' has-pane' : '') + (t.theme === 'light' ? ' theme-light' : '')}>
           <TextAlert blocked={!!currentFinding}/>
 
           <div className="screen" {...behind}>
@@ -192,6 +202,7 @@ function App() {
 
           {currentFinding && (
             <FindingDetail
+              key={currentFinding.id}
               finding={currentFinding}
               statusOverride={statusOverrides[currentFinding.id]}
               assignment={assignmentFor(currentFinding.id)}
@@ -203,7 +214,6 @@ function App() {
 
           <div role="status">{toast && <div className="toast" key={toast}>{toast}</div>}</div>
         </div>
-      </IOSDevice>
 
       <Tweaks t={t} setTweak={setTweak}/>
     </div>

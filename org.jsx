@@ -145,7 +145,20 @@ const HowItWorks = () => (
   </p>
 );
 
-function OrgStart({ onDone, onRestore }) {
+// a made-up company, so a visitor can try matching without typing anything
+const EXAMPLE_ORG = { name: 'Harbor & Pine Logistics (made up)', oncall: 'Sam Rivera' };
+const EXAMPLE_ASSETS = [
+  ['vpn-01.harborpine.example', 'Ivanti Connect Secure', '22.3R1', 'netsec', 'yes'],
+  ['files-01.harborpine.example', 'Progress MOVEit Transfer', '2023.0.1', 'it-shared', 'yes'],
+  ['wiki.harborpine.example', 'Atlassian Confluence', '8.5.1', 'devprod', 'yes'],
+  ['mail-01.harborpine.example', 'Microsoft Exchange Server', '15.2.1118.7', 'it-shared', 'yes'],
+  ['fw-edge.harborpine.example', 'Fortinet FortiOS', '7.4.2', 'netsec', 'yes'],
+  ['build-01.harborpine.example', 'JetBrains TeamCity', '2023.11.2', 'devprod', 'no'],
+  ['search-01.harborpine.example', 'Apache Log4j 2', '2.14.1', 'platform', 'no'],
+  ['bastion.harborpine.example', 'OpenSSH', '9.6p1', 'platform', 'unknown'],
+];
+
+function OrgStart({ onDone, onExample, onRestore }) {
   const [name, setName] = React.useState('');
   const [oncall, setOncall] = React.useState('');
   return (
@@ -159,6 +172,7 @@ function OrgStart({ onDone, onRestore }) {
         </div>
         <div className="stack">
           <button type="submit" className="btn btn-primary" disabled={!name.trim()}>Next: add your inventory</button>
+          <button type="button" className="btn" onClick={onExample}>Try it with an example company</button>
           <FileButton accept=".json,application/json" onFile={onRestore}>Restore a backup</FileButton>
         </div>
       </div>
@@ -622,6 +636,11 @@ function OrgApp({ store }) {
     go('findings');
     say([(r.added || !r.updated) && `${plural(r.added, 'asset')} added`, r.updated && `${r.updated} updated`, r.removed && `${r.removed} removed`].filter(Boolean).join(', '));
   };
+  const loadExample = () => {
+    const assets = EXAMPLE_ASSETS.map(([host, product, version, owner, exposed]) => ({ id: VO.newId(), host, product, version, owner, exposed }));
+    save(d => ({ ...d, org: { ...EXAMPLE_ORG }, assets, track: {} }));
+    go('findings'); say('Example company loaded');
+  };
   const apply = (next) => { save(() => ({ ...next, mode: 'org' })); go(next.assets.length ? 'findings' : 'inventory'); say('Backup restored'); };
   const restoreFile = async (file) => {
     let next = null;
@@ -652,7 +671,7 @@ function OrgApp({ store }) {
       )}
       <div className={'app desk' + (pane ? ' has-pane' : '')}>
         {!started ? (
-          <div className="screen"><OrgStart onDone={(org) => { save(d => ({ ...d, org })); go('inventory'); }} onRestore={restoreFile}/></div>
+          <div className="screen"><OrgStart onDone={(org) => { save(d => ({ ...d, org })); go('inventory'); }} onExample={loadExample} onRestore={restoreFile}/></div>
         ) : (
           <div className="screen" {...(pane && !wide ? { inert: '' } : {})}>
             {tab === 'findings' && <OrgFindings data={data} list={list} current={finding && finding.id} open={(id) => show({ kind: 'finding', id })} go={go}/>}

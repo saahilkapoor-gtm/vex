@@ -19,9 +19,11 @@
   .mode button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: none; color: #B7C0C2; font: inherit; white-space: nowrap; cursor: pointer; }
   .mode button:hover { color: #E9EDED; }
   .mode button[aria-pressed="true"] { background: var(--surface-2); color: #E9EDED; }
-  .stage { display: flex; justify-content: center; padding: 4px 16px 28px; }
+  .stage { display: flex; justify-content: center; }
+  @media (min-width: 900px) { .desk .screen > .scroll > * { width: 100%; margin-left: auto; margin-right: auto; } }
+  .desk .text-alert { left: auto; right: 16px; top: 16px; width: min(360px, calc(100% - 32px)); }
 
-  /* Your org: a full page panel instead of a phone, because people type and paste here. */
+  /* A full page app on a computer, full screen on a phone. */
   .desk-stage { flex-direction: column; align-items: center; padding: 4px 24px 24px; }
   .desk { --safe-top: 32px; --safe-bottom: 12px; width: 100%; max-width: 1120px; height: calc(100vh - 80px); height: calc(100dvh - 80px); border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
   .app.desk { position: relative; }
@@ -31,8 +33,6 @@
     body { background: var(--bg); }
     .app-top { height: 44px; padding: 0 10px 0 24px; gap: 8px; font-size: 13px; border-bottom: 1px solid var(--line); }
     .stage { padding: 0; }
-    .ios-device { width: 100% !important; height: calc(100vh - 44px) !important; height: calc(100dvh - 44px) !important; border-radius: 0 !important; box-shadow: none !important; }
-    .ios-island, .ios-status, .ios-home { display: none !important; }
     .app { --safe-top: 28px; --safe-bottom: max(12px, env(safe-area-inset-bottom)); }
     .desk { height: calc(100vh - 44px); height: calc(100dvh - 44px); border-radius: 0; box-shadow: none; }
     .toast { bottom: 92px; }
@@ -43,14 +43,13 @@
 <header class="app-top"><a href="index.html">Back to site</a><div id="mode"></div></header>
 <main id="root"></main>
 
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
 <script src="data.js"></script>
 <script src="kev-list.js"></script>
 <script src="org-core.js"></script>
-<script type="text/babel" src="ios-frame.jsx"></script>
 <script type="text/babel" src="tweaks-panel.jsx"></script>
 <script type="text/babel" src="components.jsx"></script>
 <script type="text/babel" src="screens.jsx"></script>

@@ -13,7 +13,8 @@ Vulnerability triage for the person on call, not the dashboard. Explore it with 
 - Watch the simulated scan tick through hosts
 - Filter findings and open one to see Evidence, Impact and Fix
 - Get a sample text alert a few seconds after opening the app, and tap it to open the pitch for that CVE
-- Change status, owner and due date on a finding
+- Change status, owner and due date on a finding (kept in your browser)
+- Load a made-up example company under **Set up for your org** to see inventory matching without typing anything
 
 ## Set up for your org
 
